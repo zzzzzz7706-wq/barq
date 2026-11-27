@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Dark midnight navy rounded background -->
+    <path
+        android:fillColor="#0B1221"
+        android:pathData="M24,0 L84,0 C97.25,0 108,10.75 108,24 L108,84 C108,97.25 97.25,108 84,108 L24,108 C10.75,108 0,97.25 0,84 L0,24 C0,10.75 10.75,0 24,0 Z" />
+
+    <!-- Subtle electric cyan glow ring -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#1E38BDF8"
+        android:strokeWidth="3"
+        android:pathData="M54,14 A40,40 0 1,1 53.99,14 Z" />
+
+    <!-- Electric Cyan/Gold Lightning Bolt -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M61,16 L29,58 L50,58 L45,92 L79,48 L57,48 Z" />
+
+    <!-- Inner bright highlight -->
+    <path
+        android:fillColor="#FACC15"
+        android:pathData="M58,26 L37,55 L52,55 L49,79 L70,51 L55,51 Z" />
+</vector>

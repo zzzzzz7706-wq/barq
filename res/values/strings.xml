@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">برق</string>
+    <string name="notif_channel_name">مؤشر سرعة الإنترنت</string>
+    <string name="notif_channel_desc">يعرض سرعة التنزيل والرفع الحية في شريط الحالة</string>
+</resources>

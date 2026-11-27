@@ -1,0 +1,61 @@
+name: Build Barq APK
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    name: Compile & Sign Barq Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Prepare Android SDK build-tools & Kotlin paths
+        run: |
+          LATEST_BUILD_TOOLS="$(ls -1 "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          echo "$ANDROID_HOME/build-tools/$LATEST_BUILD_TOOLS" >> "$GITHUB_PATH"
+
+          mkdir -p tools
+          if [[ -f "$ANDROID_HOME/platforms/android-34/android.jar" ]]; then
+            cp "$ANDROID_HOME/platforms/android-34/android.jar" tools/android-34.jar
+          else
+            LATEST_PLATFORM="$(ls -1 "$ANDROID_HOME/platforms" | sort -V | tail -n 1)"
+            cp "$ANDROID_HOME/platforms/$LATEST_PLATFORM/android.jar" tools/android-34.jar
+          fi
+
+          KOTLIN_STDLIB="$(find /usr/share/kotlinc /usr/local -name "kotlin-stdlib.jar" 2>/dev/null | head -n 1 || true)"
+          if [[ -z "$KOTLIN_STDLIB" ]]; then
+            curl -fL https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip -o /tmp/kotlinc.zip
+            unzip -q /tmp/kotlinc.zip -d /tmp/kotlin
+            echo "/tmp/kotlin/kotlinc/bin" >> "$GITHUB_PATH"
+            mkdir -p /tmp/prefix/opt/kotlin/lib
+            cp /tmp/kotlin/kotlinc/lib/kotlin-stdlib.jar /tmp/prefix/opt/kotlin/lib/kotlin-stdlib.jar
+            echo "PREFIX=/tmp/prefix" >> "$GITHUB_ENV"
+          else
+            mkdir -p /tmp/prefix/opt/kotlin/lib
+            cp "$KOTLIN_STDLIB" /tmp/prefix/opt/kotlin/lib/kotlin-stdlib.jar
+            echo "PREFIX=/tmp/prefix" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build and Sign APK
+        run: bash build.sh
+
+      - name: Upload Signed APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: barq-release-apk
+          path: build/barq.apk
+          if-no-files-found: error
